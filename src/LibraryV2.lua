@@ -1,6 +1,7 @@
 -- LibraryV2
--- Satu file ModuleScript untuk seluruh library.
--- Sync ke ReplicatedStorage dengan Rojo, lalu gunakan dari LocalScript di Studio.
+-- Remaster UI dengan referensi Arvyn: navy gelap, accent biru muda,
+-- radius lembut, gradient halus, dan spacing yang lebih rapat.
+-- Tidak memakai license, ads, telemetry, atau fungsi khusus executor.
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -8,198 +9,29 @@ local UserInputService = game:GetService("UserInputService")
 
 local LibraryV2 = {}
 LibraryV2.__index = LibraryV2
-LibraryV2.Version = "0.1.0"
+LibraryV2.Version = "2.0.0"
 
--- Desain awal. Warna dan radius dapat diperluas tanpa memecah file library.
-local Designs = {
-	dark = {
-		Id = "dark",
-		Name = "Lunex Dark",
-		Description = "Hitam keabuan, aksen ungu",
-		Background = Color3.fromRGB(11, 11, 14),
-		Surface = Color3.fromRGB(16, 16, 20),
-		Sidebar = Color3.fromRGB(22, 22, 28),
-		Card = Color3.fromRGB(22, 22, 28),
-		Control = Color3.fromRGB(30, 30, 38),
-		Hover = Color3.fromRGB(38, 38, 51),
-		Border = Color3.fromRGB(255, 255, 255),
-		BorderTransparency = 0.92,
-		Text = Color3.fromRGB(242, 242, 245),
-		Muted = Color3.fromRGB(154, 154, 168),
-		Accent = Color3.fromRGB(139, 92, 246),
-		AccentHover = Color3.fromRGB(167, 139, 250),
-		AccentSoftTransparency = 0.82,
-		Success = Color3.fromRGB(52, 211, 153),
-		Warning = Color3.fromRGB(251, 191, 36),
-		Danger = Color3.fromRGB(248, 113, 113),
-		Radius = 12,
-		ControlRadius = 8,
-	},
-	neon = {
-		Id = "neon",
-		Name = "Lunex Neon",
-		Description = "Gelap dengan glow ungu",
-		Background = Color3.fromRGB(8, 7, 13),
-		Surface = Color3.fromRGB(15, 12, 24),
-		Sidebar = Color3.fromRGB(20, 16, 31),
-		Card = Color3.fromRGB(24, 19, 37),
-		Control = Color3.fromRGB(35, 27, 52),
-		Hover = Color3.fromRGB(48, 35, 70),
-		Border = Color3.fromRGB(168, 85, 247),
-		BorderTransparency = 0.86,
-		Text = Color3.fromRGB(245, 240, 255),
-		Muted = Color3.fromRGB(178, 164, 196),
-		Accent = Color3.fromRGB(168, 85, 247),
-		AccentHover = Color3.fromRGB(192, 132, 252),
-		AccentSoftTransparency = 0.76,
-		Success = Color3.fromRGB(52, 211, 153),
-		Warning = Color3.fromRGB(251, 191, 36),
-		Danger = Color3.fromRGB(248, 113, 113),
-		Radius = 14,
-		ControlRadius = 9,
-	},
-	mica = {
-		Id = "mica",
-		Name = "Windows Mica",
-		Description = "Minimal, tipis, Windows 11",
-		Background = Color3.fromRGB(23, 23, 26),
-		Surface = Color3.fromRGB(32, 32, 36),
-		Sidebar = Color3.fromRGB(39, 39, 44),
-		Card = Color3.fromRGB(45, 45, 51),
-		Control = Color3.fromRGB(55, 55, 62),
-		Hover = Color3.fromRGB(68, 68, 77),
-		Border = Color3.fromRGB(255, 255, 255),
-		BorderTransparency = 0.90,
-		Text = Color3.fromRGB(245, 245, 247),
-		Muted = Color3.fromRGB(174, 174, 184),
-		Accent = Color3.fromRGB(124, 92, 252),
-		AccentHover = Color3.fromRGB(147, 123, 255),
-		AccentSoftTransparency = 0.80,
-		Success = Color3.fromRGB(52, 211, 153),
-		Warning = Color3.fromRGB(251, 191, 36),
-		Danger = Color3.fromRGB(248, 113, 113),
-		Radius = 10,
-		ControlRadius = 7,
-	},
+local Theme = {
+	Background = Color3.fromRGB(5, 8, 12),
+	Window = Color3.fromRGB(9, 12, 17),
+	Panel = Color3.fromRGB(14, 19, 26),
+	Card = Color3.fromRGB(25, 32, 43),
+	CardHover = Color3.fromRGB(32, 41, 55),
+	Stroke = Color3.fromRGB(30, 38, 50),
+	StrokeHover = Color3.fromRGB(78, 104, 138),
+	Accent = Color3.fromRGB(150, 205, 255),
+	AccentLight = Color3.fromRGB(200, 230, 255),
+	AccentDark = Color3.fromRGB(8, 16, 28),
+	Text = Color3.fromRGB(238, 243, 250),
+	Muted = Color3.fromRGB(120, 134, 154),
+	Dim = Color3.fromRGB(76, 90, 110),
+	Success = Color3.fromRGB(84, 214, 156),
+	Warning = Color3.fromRGB(251, 191, 36),
+	Error = Color3.fromRGB(255, 96, 112),
 }
+LibraryV2.Theme = Theme
 
-local function copyDesign(base)
-	local copy = {}
-	for key, value in pairs(base) do
-		copy[key] = value
-	end
-	return copy
-end
-
-local function registerDesign(id, name, description, layout, baseId, overrides)
-	local design = copyDesign(Designs[baseId] or Designs.dark)
-	design.Id = id
-	design.Name = name
-	design.Description = description
-	design.Layout = layout
-	for key, value in pairs(overrides or {}) do
-		design[key] = value
-	end
-	Designs[id] = design
-end
-
-Designs.dark.Layout = "sidebar"
-Designs.neon.Layout = "hero"
-Designs.mica.Layout = "minimal"
-
-registerDesign("obsidian", "Obsidian", "Gelap, kontras tinggi", "grid", "dark", {
-	Background = Color3.fromRGB(5, 5, 7),
-	Surface = Color3.fromRGB(12, 12, 15),
-	Sidebar = Color3.fromRGB(17, 17, 21),
-	Card = Color3.fromRGB(20, 20, 25),
-	Control = Color3.fromRGB(28, 28, 34),
-	Hover = Color3.fromRGB(38, 38, 46),
-	Accent = Color3.fromRGB(99, 102, 241),
-	AccentHover = Color3.fromRGB(129, 140, 248),
-	BorderTransparency = 0.94,
-})
-
-registerDesign("midnight", "Midnight", "Biru gelap ala dashboard", "split", "mica", {
-	Background = Color3.fromRGB(10, 14, 24),
-	Surface = Color3.fromRGB(16, 22, 35),
-	Sidebar = Color3.fromRGB(21, 29, 45),
-	Card = Color3.fromRGB(27, 36, 54),
-	Control = Color3.fromRGB(35, 45, 65),
-	Hover = Color3.fromRGB(45, 57, 80),
-	Accent = Color3.fromRGB(96, 165, 250),
-	AccentHover = Color3.fromRGB(147, 197, 253),
-})
-
-registerDesign("accent", "Accent Lab", "Floating bar dan aksen cyan", "floating", "neon", {
-	Background = Color3.fromRGB(7, 12, 18),
-	Surface = Color3.fromRGB(13, 21, 29),
-	Sidebar = Color3.fromRGB(18, 28, 38),
-	Card = Color3.fromRGB(23, 35, 46),
-	Control = Color3.fromRGB(31, 46, 59),
-	Hover = Color3.fromRGB(40, 59, 74),
-	Accent = Color3.fromRGB(56, 189, 248),
-	AccentHover = Color3.fromRGB(125, 211, 252),
-	Border = Color3.fromRGB(56, 189, 248),
-	BorderTransparency = 0.88,
-})
-
-registerDesign("minimal", "Minimal", "Bersih tanpa sidebar", "minimal", "mica", {
-	Background = Color3.fromRGB(18, 18, 20),
-	Surface = Color3.fromRGB(27, 27, 30),
-	Sidebar = Color3.fromRGB(34, 34, 38),
-	Card = Color3.fromRGB(42, 42, 47),
-	Control = Color3.fromRGB(52, 52, 58),
-	Hover = Color3.fromRGB(65, 65, 72),
-	Accent = Color3.fromRGB(163, 163, 175),
-	AccentHover = Color3.fromRGB(212, 212, 220),
-})
-
-registerDesign("glass", "Glass", "Surface terang dan border tipis", "sidebar", "dark", {
-	Background = Color3.fromRGB(24, 24, 29),
-	Surface = Color3.fromRGB(35, 35, 42),
-	Sidebar = Color3.fromRGB(43, 43, 51),
-	Card = Color3.fromRGB(51, 51, 61),
-	Control = Color3.fromRGB(62, 62, 73),
-	Hover = Color3.fromRGB(76, 76, 89),
-	BorderTransparency = 0.86,
-})
-
-registerDesign("studio", "Studio", "Hero banner dan navigasi atas", "hero", "neon", {
-	Background = Color3.fromRGB(10, 8, 18),
-	Surface = Color3.fromRGB(18, 14, 30),
-	Sidebar = Color3.fromRGB(25, 19, 40),
-	Card = Color3.fromRGB(31, 23, 48),
-	Control = Color3.fromRGB(42, 31, 63),
-	Hover = Color3.fromRGB(55, 41, 82),
-})
-
-registerDesign("violet", "Violet Grid", "Grid dashboard ungu", "grid", "dark", {
-	Background = Color3.fromRGB(13, 10, 20),
-	Surface = Color3.fromRGB(21, 16, 32),
-	Sidebar = Color3.fromRGB(28, 21, 42),
-	Card = Color3.fromRGB(35, 26, 52),
-	Control = Color3.fromRGB(45, 34, 65),
-	Hover = Color3.fromRGB(58, 44, 82),
-	Accent = Color3.fromRGB(139, 92, 246),
-	AccentHover = Color3.fromRGB(196, 181, 253),
-	Border = Color3.fromRGB(139, 92, 246),
-	BorderTransparency = 0.90,
-})
-
-LibraryV2.Designs = Designs
-LibraryV2.DesignOrder = {
-	"dark", "neon", "mica", "obsidian", "midnight",
-	"accent", "minimal", "glass", "studio", "violet",
-}
-
-local function getDesign(design)
-	if type(design) == "table" then
-		return design
-	end
-	return Designs[design] or Designs.dark
-end
-
-local function make(className, properties, parent)
+local function new(className, properties, parent)
 	local object = Instance.new(className)
 	for key, value in pairs(properties or {}) do
 		object[key] = value
@@ -211,19 +43,26 @@ local function make(className, properties, parent)
 end
 
 local function corner(parent, radius)
-	return make("UICorner", { CornerRadius = UDim.new(0, radius) }, parent)
+	return new("UICorner", { CornerRadius = UDim.new(0, radius) }, parent)
 end
 
 local function stroke(parent, color, transparency)
-	return make("UIStroke", {
-		Color = color,
-		Transparency = transparency,
+	return new("UIStroke", {
+		Color = color or Theme.Stroke,
+		Transparency = transparency or 0,
 		Thickness = 1,
 	}, parent)
 end
 
+local function gradient(parent, first, second, rotation)
+	return new("UIGradient", {
+		Color = ColorSequence.new(first, second),
+		Rotation = rotation or 0,
+	}, parent)
+end
+
 local function list(parent, direction, padding)
-	return make("UIListLayout", {
+	return new("UIListLayout", {
 		FillDirection = direction or Enum.FillDirection.Vertical,
 		Padding = UDim.new(0, padding or 0),
 		SortOrder = Enum.SortOrder.LayoutOrder,
@@ -233,7 +72,7 @@ local function list(parent, direction, padding)
 end
 
 local function padding(parent, left, top, right, bottom)
-	return make("UIPadding", {
+	return new("UIPadding", {
 		PaddingLeft = UDim.new(0, left or 0),
 		PaddingTop = UDim.new(0, top or 0),
 		PaddingRight = UDim.new(0, right or 0),
@@ -241,14 +80,14 @@ local function padding(parent, left, top, right, bottom)
 	}, parent)
 end
 
-local function label(parent, value, size, color, font)
-	return make("TextLabel", {
+local function text(parent, value, size, color, font)
+	return new("TextLabel", {
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		Font = font or Enum.Font.Gotham,
 		Text = value or "",
-		TextSize = size or 13,
-		TextColor3 = color or Color3.fromRGB(255, 255, 255),
+		TextSize = size or 12,
+		TextColor3 = color or Theme.Text,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextYAlignment = Enum.TextYAlignment.Center,
 		TextTruncate = Enum.TextTruncate.AtEnd,
@@ -256,14 +95,14 @@ local function label(parent, value, size, color, font)
 end
 
 local function button(parent, value, background, color, size)
-	return make("TextButton", {
+	return new("TextButton", {
 		AutoButtonColor = false,
-		BackgroundColor3 = background,
+		BackgroundColor3 = background or Theme.Card,
 		BorderSizePixel = 0,
 		Font = Enum.Font.Gotham,
 		Text = value or "",
-		TextSize = size or 13,
-		TextColor3 = color or Color3.fromRGB(255, 255, 255),
+		TextSize = size or 12,
+		TextColor3 = color or Theme.Text,
 		TextXAlignment = Enum.TextXAlignment.Center,
 		TextYAlignment = Enum.TextYAlignment.Center,
 		TextTruncate = Enum.TextTruncate.AtEnd,
@@ -283,18 +122,30 @@ local function resolveGui(parent)
 	if parent and parent:IsA("ScreenGui") then
 		return parent
 	end
-	if not parent then
+
+	local playerGui = parent
+	if not playerGui then
 		local player = Players.LocalPlayer
 		if player then
-			parent = player:WaitForChild("PlayerGui")
+			playerGui = player:WaitForChild("PlayerGui")
 		end
 	end
-	return make("ScreenGui", {
+
+	-- Create() boleh dipanggil lebih dari satu kali tanpa menumpuk ScreenGui.
+	if playerGui then
+		local oldGui = playerGui:FindFirstChild("LibraryV2Gui")
+		if oldGui then
+			oldGui:Destroy()
+		end
+	end
+
+	return new("ScreenGui", {
 		Name = "LibraryV2Gui",
 		ResetOnSpawn = false,
 		IgnoreGuiInset = false,
+		DisplayOrder = 9999,
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-	}, parent)
+	}, playerGui)
 end
 
 local Window = {}
@@ -304,54 +155,55 @@ Tab.__index = Tab
 local Group = {}
 Group.__index = Group
 
--- Group adalah card di dalam tab. Toggle adalah kontrol pertama yang tersedia.
+-- Group/card dengan toggle. Ukuran group mengikuti jumlah row.
 function Group.new(window, tab, config)
 	config = config or {}
-	local theme = window.Theme
-	local frame = make("Frame", {
+	local frame = new("Frame", {
 		Name = config.Title or "Group",
-		Size = UDim2.new(1, 0, 0, 88),
-		BackgroundColor3 = theme.Card,
+		Size = UDim2.new(1, 0, 0, 68),
+		BackgroundColor3 = Theme.Card,
 		BorderSizePixel = 0,
 		ClipsDescendants = true,
 	}, tab.Page)
 	frame.LayoutOrder = config.LayoutOrder or (#tab.Groups + 1)
-	corner(frame, theme.Radius)
-	stroke(frame, theme.Border, theme.BorderTransparency)
+	corner(frame, 12)
+	stroke(frame, Theme.Stroke, 0.25)
 
-	local header = make("Frame", {
+	local header = new("Frame", {
 		Name = "Header",
-		Size = UDim2.new(1, 0, 0, 64),
+		Size = UDim2.new(1, 0, 0, 52),
 		BackgroundTransparency = 1,
 	}, frame)
-	local icon = make("TextLabel", {
+	local icon = new("TextLabel", {
 		Name = "Icon",
-		Size = UDim2.new(0, 36, 0, 36),
-		Position = UDim2.new(0, 14, 0.5, -18),
-		BackgroundColor3 = theme.Accent,
-		BackgroundTransparency = theme.AccentSoftTransparency,
+		Size = UDim2.fromOffset(32, 32),
+		Position = UDim2.fromOffset(14, 10),
+		BackgroundColor3 = Theme.Accent,
+		BackgroundTransparency = 0.82,
 		BorderSizePixel = 0,
 		Font = Enum.Font.GothamBold,
 		Text = config.Icon or "L",
-		TextSize = 16,
-		TextColor3 = theme.AccentHover,
+		TextSize = 14,
+		TextColor3 = Theme.AccentLight,
 	}, header)
-	corner(icon, theme.ControlRadius)
-	local title = label(header, config.Title or "Group", 15, theme.Text, Enum.Font.GothamBold)
-	title.Size = UDim2.new(1, -82, 0, 22)
-	title.Position = UDim2.new(0, 62, 0, 10)
-	local subtitle = label(header, config.Subtitle or "", 11, theme.Muted)
-	subtitle.Size = UDim2.new(1, -82, 0, 18)
-	subtitle.Position = UDim2.new(0, 62, 0, 34)
+	corner(icon, 9)
+	gradient(icon, Theme.AccentLight, Theme.Accent, 90)
 
-	local body = make("Frame", {
+	local title = text(header, config.Title or "Group", 14, Theme.Text, Enum.Font.GothamBold)
+	title.Size = UDim2.new(1, -82, 0, 20)
+	title.Position = UDim2.fromOffset(58, 8)
+	local subtitle = text(header, config.Subtitle or "", 10, Theme.Muted)
+	subtitle.Size = UDim2.new(1, -82, 0, 16)
+	subtitle.Position = UDim2.fromOffset(58, 29)
+
+	local body = new("Frame", {
 		Name = "Body",
-		Size = UDim2.new(1, 0, 1, -64),
-		Position = UDim2.new(0, 0, 0, 64),
+		Size = UDim2.new(1, 0, 1, -52),
+		Position = UDim2.fromOffset(0, 52),
 		BackgroundTransparency = 1,
 	}, frame)
-	list(body, Enum.FillDirection.Vertical, 8)
-	padding(body, 12, 12, 12, 12)
+	list(body, Enum.FillDirection.Vertical, 6)
+	padding(body, 12, 8, 12, 8)
 
 	local group = setmetatable({
 		Frame = frame,
@@ -363,40 +215,50 @@ function Group.new(window, tab, config)
 
 	function group:RefreshHeight()
 		local count = #self.Rows
-		local height = 64 + 24 + (count * 48) + (math.max(count - 1, 0) * 8)
+		local height = 52 + 16 + (count * 38) + (math.max(count - 1, 0) * 6)
 		self.Frame.Size = UDim2.new(1, 0, 0, height)
-		self.Body.Size = UDim2.new(1, 0, 1, -64)
+		self.Body.Size = UDim2.new(1, 0, 1, -52)
 	end
 
 	function group:AddToggle(toggleConfig)
 		toggleConfig = toggleConfig or {}
-		local row = button(self.Body, "", theme.Control, theme.Text)
+		local row = button(self.Body, "", Theme.Panel, Theme.Text)
 		row.Name = toggleConfig.Name or "Toggle"
-		row.Size = UDim2.new(1, 0, 0, 48)
+		row.Size = UDim2.new(1, 0, 0, 38)
 		row.LayoutOrder = #self.Rows + 1
-		corner(row, theme.ControlRadius)
-		padding(row, 12, 0, 12, 0)
+		corner(row, 9)
+		stroke(row, Theme.Stroke, 0.45)
+		row.MouseEnter:Connect(function()
+			TweenService:Create(row, TweenInfo.new(0.15), {
+				BackgroundColor3 = Theme.CardHover,
+			}):Play()
+		end)
+		row.MouseLeave:Connect(function()
+			TweenService:Create(row, TweenInfo.new(0.15), {
+				BackgroundColor3 = Theme.Panel,
+			}):Play()
+		end)
 
-		local nameLabel = label(row, toggleConfig.Name or "Toggle", 13, theme.Text)
-		nameLabel.Size = UDim2.new(1, -100, 0, 18)
-		nameLabel.Position = UDim2.new(0, 12, 0, 7)
-		local description = label(row, toggleConfig.Description or "", 10, theme.Muted)
-		description.Size = UDim2.new(1, -100, 0, 16)
-		description.Position = UDim2.new(0, 12, 0, 25)
+		local nameLabel = text(row, toggleConfig.Name or "Toggle", 12, Theme.Text)
+		nameLabel.Size = UDim2.new(1, -100, 0, 16)
+		nameLabel.Position = UDim2.fromOffset(12, 5)
+		local description = text(row, toggleConfig.Description or "", 9, Theme.Muted)
+		description.Size = UDim2.new(1, -100, 0, 14)
+		description.Position = UDim2.fromOffset(12, 21)
 
-		local switch = button(row, "", theme.Hover, theme.Text)
+		local switch = button(row, "", Theme.StrokeHover, Theme.Text)
 		switch.Name = "Switch"
-		switch.Size = UDim2.new(0, 44, 0, 24)
-		switch.Position = UDim2.new(1, -56, 0.5, -12)
-		corner(switch, 12)
-		local knob = make("Frame", {
+		switch.Size = UDim2.fromOffset(40, 22)
+		switch.Position = UDim2.new(1, -52, 0, 8)
+		corner(switch, 11)
+		local knob = new("Frame", {
 			Name = "Knob",
-			Size = UDim2.new(0, 18, 0, 18),
-			Position = UDim2.new(0, 3, 0, 3),
-			BackgroundColor3 = theme.Text,
+			Size = UDim2.fromOffset(16, 16),
+			Position = UDim2.fromOffset(3, 3),
+			BackgroundColor3 = Theme.Text,
 			BorderSizePixel = 0,
 		}, switch)
-		corner(knob, 9)
+		corner(knob, 8)
 
 		local toggle = {
 			Value = not not toggleConfig.Value,
@@ -404,17 +266,16 @@ function Group.new(window, tab, config)
 			Switch = switch,
 			Knob = knob,
 		}
-		switch.BackgroundColor3 = toggle.Value and theme.Accent or theme.Hover
-		knob.Position = UDim2.new(0, toggle.Value and 23 or 3, 0, 3)
+		switch.BackgroundColor3 = toggle.Value and Theme.Accent or Theme.StrokeHover
+		knob.Position = UDim2.fromOffset(toggle.Value and 21 or 3, 3)
 
 		function toggle:SetValue(value)
 			self.Value = not not value
-			local x = self.Value and 23 or 3
-			TweenService:Create(self.Knob, TweenInfo.new(0.15), {
-				Position = UDim2.new(0, x, 0, 3),
+			TweenService:Create(self.Knob, TweenInfo.new(0.16), {
+				Position = UDim2.fromOffset(self.Value and 21 or 3, 3),
 			}):Play()
-			TweenService:Create(self.Switch, TweenInfo.new(0.15), {
-				BackgroundColor3 = self.Value and theme.Accent or theme.Hover,
+			TweenService:Create(self.Switch, TweenInfo.new(0.16), {
+				BackgroundColor3 = self.Value and Theme.Accent or Theme.StrokeHover,
 			}):Play()
 			if toggleConfig.Callback then
 				toggleConfig.Callback(self.Value)
@@ -438,23 +299,24 @@ function Group.new(window, tab, config)
 	return group
 end
 
--- Tab membuat halaman dan tombol navigasi di sidebar.
+-- Tab membuat halaman scroll dan tombol navigasi.
 function Tab.new(window, config)
 	config = config or {}
-	local theme = window.Theme
-	local page = make("ScrollingFrame", {
+	local page = new("ScrollingFrame", {
 		Name = (config.Name or "Tab") .. " Page",
 		Size = UDim2.new(1, 0, 1, 0),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
-		ScrollBarThickness = 0,
+		ScrollBarThickness = 4,
+		ScrollBarImageColor3 = Theme.Accent,
+		ScrollBarImageTransparency = 0.35,
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		CanvasSize = UDim2.new(0, 0, 0, 0),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		Visible = false,
 	}, window.Content)
-	list(page, Enum.FillDirection.Vertical, 12)
-	padding(page, 20, 20, 20, 20)
+	list(page, Enum.FillDirection.Vertical, 10)
+	padding(page, 16, 16, 16, 16)
 
 	local tab = setmetatable({
 		Window = window,
@@ -464,23 +326,23 @@ function Tab.new(window, config)
 	}, Tab)
 
 	if window.NavList then
-		local navButton = button(window.NavList, tab.Name, theme.Sidebar, theme.Muted)
-		navButton.Size = UDim2.new(1, 0, 0, 38)
+		local navButton = button(window.NavList, tab.Name, Theme.Panel, Theme.Muted)
+		navButton.Size = UDim2.new(1, 0, 0, 36)
 		navButton.LayoutOrder = #window.Tabs + 1
 		navButton.TextXAlignment = Enum.TextXAlignment.Left
-		corner(navButton, theme.ControlRadius)
+		corner(navButton, 9)
 		padding(navButton, 12, 0, 12, 0)
 		navButton.MouseEnter:Connect(function()
 			if window.CurrentTab ~= tab then
-				TweenService:Create(navButton, TweenInfo.new(0.12), {
-					BackgroundColor3 = theme.Control,
+				TweenService:Create(navButton, TweenInfo.new(0.15), {
+					BackgroundColor3 = Theme.Card,
 					BackgroundTransparency = 0,
 				}):Play()
 			end
 		end)
 		navButton.MouseLeave:Connect(function()
 			if window.CurrentTab ~= tab then
-				TweenService:Create(navButton, TweenInfo.new(0.12), {
+				TweenService:Create(navButton, TweenInfo.new(0.15), {
 					BackgroundTransparency = 1,
 				}):Play()
 			end
@@ -497,9 +359,9 @@ function Tab.new(window, config)
 			other.Page.Visible = other == self
 			if other.Button then
 				local active = other == self
-				other.Button.BackgroundColor3 = active and self.Window.Theme.Accent or self.Window.Theme.Sidebar
-				other.Button.BackgroundTransparency = active and self.Window.Theme.AccentSoftTransparency or 1
-				other.Button.TextColor3 = active and self.Window.Theme.Text or self.Window.Theme.Muted
+				other.Button.BackgroundColor3 = active and Theme.Accent or Theme.Panel
+				other.Button.BackgroundTransparency = active and 0.82 or 1
+				other.Button.TextColor3 = active and Theme.AccentLight or Theme.Muted
 			end
 		end
 	end
@@ -513,97 +375,100 @@ function Tab.new(window, config)
 	return tab
 end
 
--- Window adalah shell: topbar, sidebar, content, drag, minimize, maximize, close.
-function Window.new(library, parent, config)
+-- Window shell dengan topbar, sidebar, drag, minimize, maximize, dan close.
+function Window.new(parent, config)
 	config = config or {}
-	local theme = getDesign(config.Design)
 	local gui = resolveGui(parent)
-	local size = config.Size or UDim2.fromOffset(980, 620)
+	local size = config.Size or UDim2.fromOffset(800, 540)
 	local position = config.Position or UDim2.new(0.5, 0, 0.5, 0)
 	local showSidebar = config.Sidebar ~= false
 
-	local root = make("Frame", {
+	local root = new("Frame", {
 		Name = "Window",
 		Size = size,
 		Position = position,
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		BackgroundColor3 = theme.Surface,
+		BackgroundColor3 = Theme.Window,
 		BorderSizePixel = 0,
 		ClipsDescendants = true,
 		Visible = false,
 	}, gui)
-	corner(root, theme.Radius)
-	stroke(root, theme.Border, theme.BorderTransparency)
+	corner(root, 16)
+	stroke(root, Theme.Stroke, 0.15)
+	gradient(root, Theme.Window, Theme.Background, 90)
 
-	local topbar = make("Frame", {
+	local topbar = new("Frame", {
 		Name = "Topbar",
-		Size = UDim2.new(1, 0, 0, 64),
-		BackgroundColor3 = theme.Sidebar,
+		Size = UDim2.new(1, 0, 0, 60),
+		BackgroundColor3 = Theme.Panel,
 		BorderSizePixel = 0,
 	}, root)
-	corner(topbar, theme.Radius)
-	make("Frame", {
+	corner(topbar, 16)
+	new("Frame", {
 		Name = "TopbarSquare",
-		Size = UDim2.new(1, 0, 0, theme.Radius),
-		Position = UDim2.new(0, 0, 1, -theme.Radius),
-		BackgroundColor3 = theme.Sidebar,
+		Size = UDim2.new(1, 0, 0, 16),
+		Position = UDim2.new(0, 0, 1, -16),
+		BackgroundColor3 = Theme.Panel,
 		BorderSizePixel = 0,
 	}, topbar)
 
-	local titleRightPadding = config.ShowOnline == false and 160 or 300
-	local title = label(topbar, config.Title or "LibraryV2", 18, theme.Text, Enum.Font.GothamBold)
+	local titleRightPadding = 280
+	local title = text(topbar, config.Title or "LUNEX Script Hub", 17, Theme.Text, Enum.Font.GothamBold)
 	title.Name = "Title"
-	title.Size = UDim2.new(1, -titleRightPadding, 0, 24)
-	title.Position = UDim2.new(0, 20, 0, 10)
-	local subtitle = label(topbar, config.Subtitle or "", 11, theme.Muted)
+	title.Size = UDim2.new(1, -titleRightPadding, 0, 22)
+	title.Position = UDim2.fromOffset(18, 8)
+	local subtitle = text(topbar, config.Subtitle or "", 10, Theme.Muted)
 	subtitle.Name = "Subtitle"
-	subtitle.Size = UDim2.new(1, -titleRightPadding, 0, 18)
-	subtitle.Position = UDim2.new(0, 20, 0, 36)
+	subtitle.Size = UDim2.new(1, -titleRightPadding, 0, 16)
+	subtitle.Position = UDim2.fromOffset(18, 32)
 
 	if config.ShowOnline ~= false then
-		local online = make("Frame", {
+		local online = new("Frame", {
 			Name = "Online",
-			Size = UDim2.new(0, 86, 0, 28),
-			Position = UDim2.new(1, -270, 0.5, -14),
-			BackgroundColor3 = theme.Control,
+			Size = UDim2.fromOffset(86, 28),
+			Position = UDim2.new(1, -250, 0.5, -14),
+			BackgroundColor3 = Theme.Card,
 			BorderSizePixel = 0,
 		}, topbar)
-		corner(online, theme.ControlRadius)
-		local dot = make("Frame", {
-			Size = UDim2.new(0, 8, 0, 8),
-			Position = UDim2.new(0, 10, 0.5, -4),
-			BackgroundColor3 = theme.Success,
+		corner(online, 9)
+		stroke(online, Theme.Stroke, 0.25)
+		local dot = new("Frame", {
+			Size = UDim2.fromOffset(7, 7),
+			Position = UDim2.fromOffset(10, 10),
+			BackgroundColor3 = Theme.Success,
 			BorderSizePixel = 0,
 		}, online)
 		corner(dot, 4)
-		local onlineLabel = label(online, "Online", 12, theme.Text)
-		onlineLabel.Size = UDim2.new(1, -34, 1, 0)
-		onlineLabel.Position = UDim2.new(0, 24, 0, 0)
+		local onlineLabel = text(online, "Online", 11, Theme.Text)
+		onlineLabel.Size = UDim2.new(1, -32, 1, 0)
+		onlineLabel.Position = UDim2.fromOffset(23, 0)
 	end
 
-	local windowButtons = make("Frame", {
+	local windowButtons = new("Frame", {
 		Name = "WindowButtons",
-		Size = UDim2.new(0, 126, 0, 32),
-		Position = UDim2.new(1, -142, 0.5, -16),
+		Size = UDim2.fromOffset(126, 30),
+		Position = UDim2.new(1, -142, 0.5, -15),
 		BackgroundTransparency = 1,
 	}, topbar)
 	list(windowButtons, Enum.FillDirection.Horizontal, 6)
-
+	local buttonOrder = 0
 	local function windowButton(name, glyph, isClose)
-		local item = button(windowButtons, glyph, theme.Control, theme.Muted, 14)
+		buttonOrder = buttonOrder + 1
+		local item = button(windowButtons, glyph, Theme.Card, Theme.Muted, 13)
 		item.Name = name
-		item.Size = UDim2.new(0, 38, 0, 32)
-		corner(item, theme.ControlRadius)
+		item.LayoutOrder = buttonOrder
+		item.Size = UDim2.fromOffset(38, 30)
+		corner(item, 9)
 		item.MouseEnter:Connect(function()
-			TweenService:Create(item, TweenInfo.new(0.12), {
-				BackgroundColor3 = isClose and theme.Danger or theme.Hover,
-				TextColor3 = isClose and Color3.fromRGB(255, 255, 255) or theme.Text,
+			TweenService:Create(item, TweenInfo.new(0.15), {
+				BackgroundColor3 = isClose and Theme.Error or Theme.CardHover,
+				TextColor3 = isClose and Color3.fromRGB(255, 255, 255) or Theme.Text,
 			}):Play()
 		end)
 		item.MouseLeave:Connect(function()
-			TweenService:Create(item, TweenInfo.new(0.12), {
-				BackgroundColor3 = theme.Control,
-				TextColor3 = theme.Muted,
+			TweenService:Create(item, TweenInfo.new(0.15), {
+				BackgroundColor3 = Theme.Card,
+				TextColor3 = Theme.Muted,
 			}):Play()
 		end)
 		return item
@@ -613,99 +478,112 @@ function Window.new(library, parent, config)
 	local maximizeButton = windowButton("Maximize", "[]", false)
 	local closeButton = windowButton("Close", "X", true)
 
-	local body = make("Frame", {
+	local body = new("Frame", {
 		Name = "Body",
-		Size = UDim2.new(1, 0, 1, -64),
-		Position = UDim2.new(0, 0, 0, 64),
+		Size = UDim2.new(1, 0, 1, -60),
+		Position = UDim2.fromOffset(0, 60),
 		BackgroundTransparency = 1,
 	}, root)
 
 	local navList
 	if showSidebar then
-		local sidebar = make("Frame", {
+		local sidebar = new("Frame", {
 			Name = "Sidebar",
-			Size = UDim2.new(0, 224, 1, 0),
-			BackgroundColor3 = theme.Sidebar,
+			Size = UDim2.fromOffset(190, 0),
+			Position = UDim2.fromOffset(0, 0),
+			BackgroundColor3 = Theme.Panel,
 			BorderSizePixel = 0,
 		}, body)
-		stroke(sidebar, theme.Border, theme.BorderTransparency)
-		local logo = make("TextLabel", {
+		sidebar.Size = UDim2.new(0, 190, 1, 0)
+		stroke(sidebar, Theme.Stroke, 0.35)
+
+		local logo = new("TextLabel", {
 			Name = "Logo",
-			Size = UDim2.new(0, 36, 0, 36),
-			Position = UDim2.new(0, 12, 0, 12),
-			BackgroundColor3 = theme.Accent,
+			Size = UDim2.fromOffset(34, 34),
+			Position = UDim2.fromOffset(12, 12),
+			BackgroundColor3 = Theme.Accent,
 			BorderSizePixel = 0,
 			Font = Enum.Font.GothamBold,
 			Text = "L",
-			TextSize = 21,
-			TextColor3 = Color3.fromRGB(255, 255, 255),
+			TextSize = 19,
+			TextColor3 = Theme.AccentDark,
 		}, sidebar)
-		corner(logo, theme.ControlRadius)
-		local brand = label(sidebar, "LUNEX", 16, theme.Text, Enum.Font.GothamBold)
-		brand.Size = UDim2.new(1, -64, 0, 22)
-		brand.Position = UDim2.new(0, 58, 0, 12)
-		local brandSub = label(sidebar, "SCRIPT HUB", 9, theme.Muted)
-		brandSub.Size = UDim2.new(1, -64, 0, 16)
-		brandSub.Position = UDim2.new(0, 58, 0, 34)
+		corner(logo, 10)
+		gradient(logo, Theme.AccentLight, Theme.Accent, 90)
+		local brand = text(sidebar, "LUNEX", 15, Theme.Text, Enum.Font.GothamBold)
+		brand.Size = UDim2.new(1, -58, 0, 20)
+		brand.Position = UDim2.fromOffset(54, 12)
+		local brandSub = text(sidebar, "SCRIPT HUB", 8, Theme.Muted)
+		brandSub.Size = UDim2.new(1, -58, 0, 14)
+		brandSub.Position = UDim2.fromOffset(54, 32)
 
-		local search = make("TextBox", {
+		local search = new("TextBox", {
 			Name = "Search",
-			Size = UDim2.new(1, -24, 0, 34),
-			Position = UDim2.new(0, 12, 0, 64),
-			BackgroundColor3 = theme.Control,
+			Size = UDim2.new(1, -20, 0, 32),
+			Position = UDim2.fromOffset(10, 60),
+			BackgroundColor3 = Theme.Card,
 			BorderSizePixel = 0,
 			Font = Enum.Font.Gotham,
 			Text = "",
-			PlaceholderText = "Search...",
-			TextColor3 = theme.Text,
-			TextSize = 12,
+			PlaceholderText = "Search scripts...",
+			PlaceholderColor3 = Theme.Dim,
+			TextColor3 = Theme.Text,
+			TextSize = 11,
 			TextXAlignment = Enum.TextXAlignment.Left,
+			TextYAlignment = Enum.TextYAlignment.Center,
 		}, sidebar)
-		corner(search, theme.ControlRadius)
+		corner(search, 9)
+		stroke(search, Theme.Stroke, 0.25)
 		padding(search, 10, 0, 10, 0)
 
-		navList = make("Frame", {
+		navList = new("Frame", {
 			Name = "NavList",
-			Size = UDim2.new(1, -24, 1, -224),
-			Position = UDim2.new(0, 12, 0, 116),
+			Size = UDim2.new(1, -20, 1, -190),
+			Position = UDim2.fromOffset(10, 104),
 			BackgroundTransparency = 1,
 		}, sidebar)
 		list(navList, Enum.FillDirection.Vertical, 4)
 
-		local connected = make("Frame", {
+		local connected = new("Frame", {
 			Name = "Connected",
-			Size = UDim2.new(1, -24, 0, 58),
-			Position = UDim2.new(0, 12, 1, -70),
-			BackgroundColor3 = theme.Control,
+			Size = UDim2.new(1, -20, 0, 52),
+			Position = UDim2.new(0, 10, 1, -62),
+			BackgroundColor3 = Theme.Card,
 			BorderSizePixel = 0,
 		}, sidebar)
-		corner(connected, theme.Radius)
-		local connectedTitle = label(connected, "Studio Preview", 12, theme.Text)
-		connectedTitle.Size = UDim2.new(1, -24, 0, 20)
-		connectedTitle.Position = UDim2.new(0, 12, 0, 8)
-		local connectedSub = label(connected, "Rojo > Roblox Studio", 10, theme.Muted)
-		connectedSub.Size = UDim2.new(1, -24, 0, 16)
-		connectedSub.Position = UDim2.new(0, 12, 0, 30)
+		corner(connected, 10)
+		stroke(connected, Theme.Stroke, 0.25)
+		local connectedTitle = text(connected, "Connected", 11, Theme.Text)
+		connectedTitle.Size = UDim2.new(1, -24, 0, 18)
+		connectedTitle.Position = UDim2.fromOffset(12, 7)
+		local connectedSub = text(connected, "Roblox Studio | v2.0", 9, Theme.Muted)
+		connectedSub.Size = UDim2.new(1, -24, 0, 14)
+		connectedSub.Position = UDim2.fromOffset(12, 27)
+		local connectedDot = new("Frame", {
+			Size = UDim2.fromOffset(7, 7),
+			Position = UDim2.new(1, -20, 0.5, -3.5),
+			BackgroundColor3 = Theme.Success,
+			BorderSizePixel = 0,
+		}, connected)
+		corner(connectedDot, 4)
 	end
 
-	local content = make("Frame", {
+	local content = new("Frame", {
 		Name = "Content",
-		Size = UDim2.new(1, showSidebar and -224 or 0, 1, 0),
-		Position = UDim2.new(0, showSidebar and 224 or 0, 0, 0),
-		BackgroundColor3 = theme.Background,
+		Size = UDim2.new(1, showSidebar and -190 or 0, 1, 0),
+		Position = UDim2.fromOffset(showSidebar and 190 or 0, 0),
+		BackgroundColor3 = Theme.Background,
 		BorderSizePixel = 0,
 		ClipsDescendants = true,
 	}, body)
 
 	local window = setmetatable({
-		Library = library,
 		Gui = gui,
 		Root = root,
 		Topbar = topbar,
 		Body = body,
 		Content = content,
 		NavList = navList,
-		Theme = theme,
 		Config = config,
 		Tabs = {},
 		IsOpen = false,
@@ -728,7 +606,7 @@ function Window.new(library, parent, config)
 	function window:Open()
 		self.IsOpen = true
 		self.Root.Visible = true
-		self.Root.Size = scaleSize(self.NormalSize, 0.97)
+		self.Root.Size = scaleSize(self.NormalSize, 0.98)
 		TweenService:Create(self.Root, TweenInfo.new(0.25, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
 			Size = self.NormalSize,
 		}):Play()
@@ -816,54 +694,40 @@ function Window.new(library, parent, config)
 end
 
 function LibraryV2:CreateWindow(parent, config)
-	return Window.new(self, parent, config)
+	return Window.new(parent, config)
 end
 
--- Entry point library: LocalScript hanya memanggil LibraryV2:Create().
-function LibraryV2:Create(parent, designId, onClose)
-	local gui = resolveGui(parent)
-	local design = getDesign(designId)
-	local window = self:CreateWindow(gui, {
-		Title = "Christmas Event",
-		Subtitle = "Manage Christmas event features",
-		Design = design,
-		Size = UDim2.fromOffset(980, 620),
-		ShowOnline = true,
-		Sidebar = design.Layout ~= "minimal",
-		OnClose = onClose,
+-- Entry point yang dipanggil LocalScript. UI dummy sengaja dibuat di library.
+function LibraryV2:Create(parent, config)
+	config = type(config) == "table" and config or {}
+	local window = self:CreateWindow(parent, {
+		Title = config.Title or "Christmas Event",
+		Subtitle = config.Subtitle or "Manage Christmas event features",
+		Size = config.Size or UDim2.fromOffset(800, 540),
 	})
 
 	local christmas = window:AddTab({ Name = "Christmas", Active = true })
-	if design.Layout == "hero" then
-		local banner = make("Frame", {
-			Name = "HeroBanner",
-			Size = UDim2.new(1, 0, 0, 100),
-			BackgroundColor3 = design.Accent,
-			BackgroundTransparency = 0.72,
-			BorderSizePixel = 0,
-		}, christmas.Page)
-		banner.LayoutOrder = 0
-		corner(banner, design.Radius)
-		local bannerTitle = label(banner, "LUNEX Script Hub", 24, design.Text, Enum.Font.GothamBold)
-		bannerTitle.Size = UDim2.new(1, -32, 0, 32)
-		bannerTitle.Position = UDim2.fromOffset(16, 18)
-		local bannerSub = label(banner, "The best script hub for your Roblox experience.", 12, design.Muted)
-		bannerSub.Size = UDim2.new(1, -32, 0, 20)
-		bannerSub.Position = UDim2.fromOffset(16, 54)
-	elseif design.Layout == "floating" then
-		local pill = make("Frame", {
-			Name = "FloatingStatus",
-			Size = UDim2.fromOffset(240, 36),
-			Position = UDim2.new(0.5, -120, 1, -48),
-			BackgroundColor3 = design.Control,
-			BorderSizePixel = 0,
-		}, window.Root)
-		corner(pill, 18)
-		stroke(pill, design.Border, design.BorderTransparency)
-		local status = label(pill, "Player  |  60 FPS  |  24 ms", 12, design.Text)
-		status.Size = UDim2.new(1, -24, 1, 0)
-		status.Position = UDim2.fromOffset(12, 0)
-	end
+	local banner = new("Frame", {
+		Name = "WelcomeBanner",
+		Size = UDim2.new(1, 0, 0, 60),
+		BackgroundColor3 = Theme.AccentDark,
+		BorderSizePixel = 0,
+	}, christmas.Page)
+	banner.LayoutOrder = 0
+	corner(banner, 12)
+	stroke(banner, Theme.Stroke, 0.25)
+	gradient(banner, Theme.AccentDark, Theme.Panel, 90)
+	local bannerTitle = text(banner, "Welcome to LUNEX", 18, Theme.Text, Enum.Font.GothamBold)
+	bannerTitle.Size = UDim2.new(1, -130, 0, 24)
+	bannerTitle.Position = UDim2.fromOffset(14, 8)
+	local bannerSub = text(banner, "The best script hub for your Roblox experience.", 10, Theme.Muted)
+	bannerSub.Size = UDim2.new(1, -130, 0, 16)
+	bannerSub.Position = UDim2.fromOffset(14, 34)
+	local bannerTag = text(banner, "SCRIPT HUB", 9, Theme.AccentLight, Enum.Font.GothamBold)
+	bannerTag.Size = UDim2.fromOffset(90, 18)
+	bannerTag.Position = UDim2.new(1, -104, 0.5, -9)
+	bannerTag.TextXAlignment = Enum.TextXAlignment.Center
+
 	local giftBoxes = christmas:AddGroup({
 		Title = "Gift Boxes",
 		Subtitle = "Collect and manage gift boxes",
@@ -881,21 +745,20 @@ function LibraryV2:Create(parent, designId, onClose)
 	deliveries:AddToggle({ Name = "Auto Deliver Gifts", Description = "Earns Candy" })
 	deliveries:AddToggle({ Name = "Restock With Stockings", Description = "Uses 10 Stockings" })
 
-	local presents = christmas:AddGroup({
+	local general = window:AddTab({ Name = "General" })
+	local presents = general:AddGroup({
 		Title = "Christmas Present",
 		Subtitle = "Collect Christmas presents",
 		Icon = "P",
 	})
 	presents:AddToggle({ Name = "Auto Christmas Present", Description = "Every hour, on Candy Cane Island" })
-
-	local general = window:AddTab({ Name = "General" })
-	local generalGroup = general:AddGroup({
-		Title = "General Settings",
-		Subtitle = "Dummy preview untuk LibraryV2",
-		Icon = "G",
+	local settings = general:AddGroup({
+		Title = "Appearance",
+		Subtitle = "Studio preview settings",
+		Icon = "S",
 	})
-	generalGroup:AddToggle({ Name = "Dark Mode", Description = "Preview tema gelap", Value = true })
-	generalGroup:AddToggle({ Name = "Blur Effect", Description = "Preview efek blur" })
+	settings:AddToggle({ Name = "Dark Mode", Description = "Dark navy interface", Value = true })
+	settings:AddToggle({ Name = "Blur Effect", Description = "Background blur" })
 
 	return window
 end
