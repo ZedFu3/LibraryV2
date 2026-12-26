@@ -83,8 +83,114 @@ local Designs = {
 	},
 }
 
+local function copyDesign(base)
+	local copy = {}
+	for key, value in pairs(base) do
+		copy[key] = value
+	end
+	return copy
+end
+
+local function registerDesign(id, name, description, layout, baseId, overrides)
+	local design = copyDesign(Designs[baseId] or Designs.dark)
+	design.Id = id
+	design.Name = name
+	design.Description = description
+	design.Layout = layout
+	for key, value in pairs(overrides or {}) do
+		design[key] = value
+	end
+	Designs[id] = design
+end
+
+Designs.dark.Layout = "sidebar"
+Designs.neon.Layout = "hero"
+Designs.mica.Layout = "minimal"
+
+registerDesign("obsidian", "Obsidian", "Gelap, kontras tinggi", "grid", "dark", {
+	Background = Color3.fromRGB(5, 5, 7),
+	Surface = Color3.fromRGB(12, 12, 15),
+	Sidebar = Color3.fromRGB(17, 17, 21),
+	Card = Color3.fromRGB(20, 20, 25),
+	Control = Color3.fromRGB(28, 28, 34),
+	Hover = Color3.fromRGB(38, 38, 46),
+	Accent = Color3.fromRGB(99, 102, 241),
+	AccentHover = Color3.fromRGB(129, 140, 248),
+	BorderTransparency = 0.94,
+})
+
+registerDesign("midnight", "Midnight", "Biru gelap ala dashboard", "split", "mica", {
+	Background = Color3.fromRGB(10, 14, 24),
+	Surface = Color3.fromRGB(16, 22, 35),
+	Sidebar = Color3.fromRGB(21, 29, 45),
+	Card = Color3.fromRGB(27, 36, 54),
+	Control = Color3.fromRGB(35, 45, 65),
+	Hover = Color3.fromRGB(45, 57, 80),
+	Accent = Color3.fromRGB(96, 165, 250),
+	AccentHover = Color3.fromRGB(147, 197, 253),
+})
+
+registerDesign("accent", "Accent Lab", "Floating bar dan aksen cyan", "floating", "neon", {
+	Background = Color3.fromRGB(7, 12, 18),
+	Surface = Color3.fromRGB(13, 21, 29),
+	Sidebar = Color3.fromRGB(18, 28, 38),
+	Card = Color3.fromRGB(23, 35, 46),
+	Control = Color3.fromRGB(31, 46, 59),
+	Hover = Color3.fromRGB(40, 59, 74),
+	Accent = Color3.fromRGB(56, 189, 248),
+	AccentHover = Color3.fromRGB(125, 211, 252),
+	Border = Color3.fromRGB(56, 189, 248),
+	BorderTransparency = 0.88,
+})
+
+registerDesign("minimal", "Minimal", "Bersih tanpa sidebar", "minimal", "mica", {
+	Background = Color3.fromRGB(18, 18, 20),
+	Surface = Color3.fromRGB(27, 27, 30),
+	Sidebar = Color3.fromRGB(34, 34, 38),
+	Card = Color3.fromRGB(42, 42, 47),
+	Control = Color3.fromRGB(52, 52, 58),
+	Hover = Color3.fromRGB(65, 65, 72),
+	Accent = Color3.fromRGB(163, 163, 175),
+	AccentHover = Color3.fromRGB(212, 212, 220),
+})
+
+registerDesign("glass", "Glass", "Surface terang dan border tipis", "sidebar", "dark", {
+	Background = Color3.fromRGB(24, 24, 29),
+	Surface = Color3.fromRGB(35, 35, 42),
+	Sidebar = Color3.fromRGB(43, 43, 51),
+	Card = Color3.fromRGB(51, 51, 61),
+	Control = Color3.fromRGB(62, 62, 73),
+	Hover = Color3.fromRGB(76, 76, 89),
+	BorderTransparency = 0.86,
+})
+
+registerDesign("studio", "Studio", "Hero banner dan navigasi atas", "hero", "neon", {
+	Background = Color3.fromRGB(10, 8, 18),
+	Surface = Color3.fromRGB(18, 14, 30),
+	Sidebar = Color3.fromRGB(25, 19, 40),
+	Card = Color3.fromRGB(31, 23, 48),
+	Control = Color3.fromRGB(42, 31, 63),
+	Hover = Color3.fromRGB(55, 41, 82),
+})
+
+registerDesign("violet", "Violet Grid", "Grid dashboard ungu", "grid", "dark", {
+	Background = Color3.fromRGB(13, 10, 20),
+	Surface = Color3.fromRGB(21, 16, 32),
+	Sidebar = Color3.fromRGB(28, 21, 42),
+	Card = Color3.fromRGB(35, 26, 52),
+	Control = Color3.fromRGB(45, 34, 65),
+	Hover = Color3.fromRGB(58, 44, 82),
+	Accent = Color3.fromRGB(139, 92, 246),
+	AccentHover = Color3.fromRGB(196, 181, 253),
+	Border = Color3.fromRGB(139, 92, 246),
+	BorderTransparency = 0.90,
+})
+
 LibraryV2.Designs = Designs
-LibraryV2.DesignOrder = { "dark", "neon", "mica" }
+LibraryV2.DesignOrder = {
+	"dark", "neon", "mica", "obsidian", "midnight",
+	"accent", "minimal", "glass", "studio", "violet",
+}
 
 local function getDesign(design)
 	if type(design) == "table" then
@@ -718,16 +824,48 @@ end
 -- Preview dummy: hanya tab, group, dan toggle. Fitur lain ditambahkan satu per satu di file ini.
 function LibraryV2:CreatePreview(parent, designId, onClose)
 	local gui = resolveGui(parent)
+	local design = getDesign(designId)
 	local window = self:CreateWindow(gui, {
 		Title = "Christmas Event",
 		Subtitle = "Manage Christmas event features",
-		Design = designId or "dark",
+		Design = design,
 		Size = UDim2.fromOffset(980, 620),
 		ShowOnline = true,
+		Sidebar = design.Layout ~= "minimal",
 		OnClose = onClose,
 	})
 
 	local christmas = window:AddTab({ Name = "Christmas", Active = true })
+	if design.Layout == "hero" then
+		local banner = make("Frame", {
+			Name = "HeroBanner",
+			Size = UDim2.new(1, 0, 0, 100),
+			BackgroundColor3 = design.Accent,
+			BackgroundTransparency = 0.72,
+			BorderSizePixel = 0,
+		}, christmas.Page)
+		banner.LayoutOrder = 0
+		corner(banner, design.Radius)
+		local bannerTitle = label(banner, "LUNEX Script Hub", 24, design.Text, Enum.Font.GothamBold)
+		bannerTitle.Size = UDim2.new(1, -32, 0, 32)
+		bannerTitle.Position = UDim2.fromOffset(16, 18)
+		local bannerSub = label(banner, "The best script hub for your Roblox experience.", 12, design.Muted)
+		bannerSub.Size = UDim2.new(1, -32, 0, 20)
+		bannerSub.Position = UDim2.fromOffset(16, 54)
+	elseif design.Layout == "floating" then
+		local pill = make("Frame", {
+			Name = "FloatingStatus",
+			Size = UDim2.fromOffset(240, 36),
+			Position = UDim2.new(0.5, -120, 1, -48),
+			BackgroundColor3 = design.Control,
+			BorderSizePixel = 0,
+		}, window.Root)
+		corner(pill, 18)
+		stroke(pill, design.Border, design.BorderTransparency)
+		local status = label(pill, "Player  |  60 FPS  |  24 ms", 12, design.Text)
+		status.Size = UDim2.new(1, -24, 1, 0)
+		status.Position = UDim2.fromOffset(12, 0)
+	end
 	local giftBoxes = christmas:AddGroup({
 		Title = "Gift Boxes",
 		Subtitle = "Collect and manage gift boxes",
@@ -764,62 +902,250 @@ function LibraryV2:CreatePreview(parent, designId, onClose)
 	return window
 end
 
--- Admin Panel adalah preview/memilih desain, bukan bagian dari ReplicatedStorage.
+-- Mini window untuk gallery referensi. Ini bukan web preview; semuanya Instance Roblox.
+local function makeThumbnail(parent, design, width, height)
+	local root = make("Frame", {
+		Size = UDim2.fromOffset(width, height),
+		BackgroundColor3 = design.Surface,
+		BorderSizePixel = 0,
+		ClipsDescendants = true,
+	}, parent)
+	corner(root, 6)
+	stroke(root, design.Border, design.BorderTransparency)
+
+	local top = make("Frame", {
+		Size = UDim2.new(1, 0, 0, 14),
+		BackgroundColor3 = design.Sidebar,
+		BorderSizePixel = 0,
+	}, root)
+	local brand = make("Frame", {
+		Size = UDim2.fromOffset(18, 4),
+		Position = UDim2.fromOffset(6, 5),
+		BackgroundColor3 = design.Accent,
+		BorderSizePixel = 0,
+	}, top)
+	corner(brand, 2)
+
+	local layout = design.Layout or "sidebar"
+	if layout == "hero" then
+		local hero = make("Frame", {
+			Size = UDim2.fromOffset(width - 12, 32),
+			Position = UDim2.fromOffset(6, 20),
+			BackgroundColor3 = design.Accent,
+			BackgroundTransparency = 0.25,
+			BorderSizePixel = 0,
+		}, root)
+		corner(hero, 4)
+		local heroTitle = make("Frame", {
+			Size = UDim2.fromOffset(70, 5),
+			Position = UDim2.fromOffset(10, 9),
+			BackgroundColor3 = design.Text,
+			BorderSizePixel = 0,
+		}, hero)
+		corner(heroTitle, 2)
+		local heroSub = make("Frame", {
+			Size = UDim2.fromOffset(42, 3),
+			Position = UDim2.fromOffset(10, 19),
+			BackgroundColor3 = design.Text,
+			BackgroundTransparency = 0.5,
+			BorderSizePixel = 0,
+		}, hero)
+		for i = 1, 3 do
+			local cardWidth = (width - 24) / 3
+			local card = make("Frame", {
+				Size = UDim2.fromOffset(cardWidth, 22),
+				Position = UDim2.fromOffset(6 + (i - 1) * (cardWidth + 6), 58),
+				BackgroundColor3 = design.Card,
+				BorderSizePixel = 0,
+			}, root)
+			corner(card, 3)
+		end
+	elseif layout == "minimal" then
+		for i = 1, 3 do
+			local row = make("Frame", {
+				Size = UDim2.fromOffset(width - 12, 14),
+				Position = UDim2.fromOffset(6, 20 + (i - 1) * 20),
+				BackgroundColor3 = design.Card,
+				BorderSizePixel = 0,
+			}, root)
+			corner(row, 3)
+			local line = make("Frame", {
+				Size = UDim2.fromOffset(60 + i * 8, 3),
+				Position = UDim2.fromOffset(8, 5),
+				BackgroundColor3 = i == 1 and design.Accent or design.Muted,
+				BorderSizePixel = 0,
+			}, row)
+			corner(line, 1)
+		end
+	else
+		local sidebarWidth = 42
+		local side = make("Frame", {
+			Size = UDim2.fromOffset(sidebarWidth, height - 14),
+			Position = UDim2.fromOffset(0, 14),
+			BackgroundColor3 = design.Sidebar,
+			BorderSizePixel = 0,
+		}, root)
+		for i = 1, 3 do
+			local nav = make("Frame", {
+				Size = UDim2.fromOffset(24, 4),
+				Position = UDim2.fromOffset(9, 10 + (i - 1) * 12),
+				BackgroundColor3 = i == 1 and design.Accent or design.Control,
+				BorderSizePixel = 0,
+			}, side)
+			corner(nav, 2)
+		end
+
+		local contentX = sidebarWidth + 6
+		local contentWidth = width - contentX - 6
+		local rightWidth = layout == "split" and 48 or 0
+		local cardsWidth = contentWidth - rightWidth - (rightWidth > 0 and 6 or 0)
+		for i = 1, 4 do
+			local column = (i - 1) % 2
+			local row = math.floor((i - 1) / 2)
+			local cardWidth = (cardsWidth - 6) / 2
+			local card = make("Frame", {
+				Size = UDim2.fromOffset(cardWidth, 22),
+				Position = UDim2.fromOffset(contentX + column * (cardWidth + 6), 20 + row * 28),
+				BackgroundColor3 = design.Card,
+				BorderSizePixel = 0,
+			}, root)
+			corner(card, 3)
+			local line = make("Frame", {
+				Size = UDim2.fromOffset(math.max(cardWidth - 12, 8), 3),
+				Position = UDim2.fromOffset(6, 7),
+				BackgroundColor3 = i == 1 and design.Accent or design.Muted,
+				BackgroundTransparency = i == 1 and 0.2 or 0.5,
+				BorderSizePixel = 0,
+			}, card)
+			corner(line, 1)
+		end
+
+		if rightWidth > 0 then
+			local right = make("Frame", {
+				Size = UDim2.fromOffset(rightWidth, height - 34),
+				Position = UDim2.fromOffset(width - rightWidth - 6, 20),
+				BackgroundColor3 = design.Card,
+				BorderSizePixel = 0,
+			}, root)
+			corner(right, 3)
+		end
+		if layout == "floating" then
+			local pill = make("Frame", {
+				Size = UDim2.fromOffset(70, 10),
+				Position = UDim2.fromOffset((width - 70) / 2, height - 12),
+				BackgroundColor3 = design.Control,
+				BorderSizePixel = 0,
+			}, root)
+			corner(pill, 5)
+		end
+	end
+
+	return root
+end
+
+-- Admin Panel adalah gallery pemilih banyak referensi window LibraryV2.
 function LibraryV2:CreateAdminPanel(parent)
 	local gui = resolveGui(parent)
-	local selected = "mica"
+	local selected = "dark"
 	local previewWindow
-	local designButtons = {}
+	local cards = {}
+	local selectDesign
 
 	local admin = self:CreateWindow(gui, {
-		Title = "LibraryV2 Admin",
-		Subtitle = "Pilih desain untuk preview di Roblox Studio",
+		Title = "LibraryV2 / Window Designer",
+		Subtitle = "Pilih referensi window 01-10 untuk LibraryV2",
 		Design = "mica",
-		Size = UDim2.fromOffset(400, 470),
+		Size = UDim2.fromOffset(1100, 720),
 		Sidebar = false,
 		ShowOnline = false,
 	})
 
 	padding(admin.Content, 20, 20, 20, 20)
-	list(admin.Content, Enum.FillDirection.Vertical, 10)
+	list(admin.Content, Enum.FillDirection.Vertical, 12)
 
-	local heading = label(admin.Content, "PILIH DESAIN", 11, admin.Theme.Muted)
+	local heading = label(admin.Content, "WINDOW REFERENCES", 11, admin.Theme.Muted)
 	heading.Size = UDim2.new(1, 0, 0, 20)
 	heading.LayoutOrder = 1
+	local subheading = label(admin.Content, "10 desain window. Klik referensi untuk memilih.", 12, admin.Theme.Text)
+	subheading.Size = UDim2.new(1, 0, 0, 20)
+	subheading.LayoutOrder = 2
 
-	local function selectDesign(id)
-		selected = id
-		for _, item in ipairs(designButtons) do
-			local active = item.Id == id
-			item.Button.BackgroundColor3 = active and admin.Theme.Accent or admin.Theme.Control
-			item.Button.BackgroundTransparency = active and admin.Theme.AccentSoftTransparency or 0
-			item.Button.TextColor3 = active and admin.Theme.Text or admin.Theme.Muted
-		end
-	end
+	local gallery = make("ScrollingFrame", {
+		Name = "DesignGallery",
+		Size = UDim2.new(1, 0, 0, 390),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ScrollBarThickness = 4,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+		CanvasSize = UDim2.new(0, 0, 0, 1200),
+	}, admin.Content)
+	gallery.LayoutOrder = 3
+	padding(gallery, 4, 4, 4, 4)
+	make("UIGridLayout", {
+		CellSize = UDim2.fromOffset(240, 160),
+		CellPadding = UDim2.fromOffset(12, 12),
+		FillDirection = Enum.FillDirection.Horizontal,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		HorizontalAlignment = Enum.HorizontalAlignment.Center,
+		VerticalAlignment = Enum.VerticalAlignment.Top,
+	}, gallery)
 
 	for index, id in ipairs(self.DesignOrder) do
 		local design = Designs[id]
-		local itemButton = button(admin.Content, design.Name .. "\n" .. design.Description, admin.Theme.Control, admin.Theme.Muted, 13)
-		itemButton.Size = UDim2.new(1, 0, 0, 54)
-		itemButton.LayoutOrder = index + 1
-		itemButton.TextWrapped = true
-		itemButton.TextXAlignment = Enum.TextXAlignment.Left
-		corner(itemButton, admin.Theme.ControlRadius)
-		padding(itemButton, 12, 0, 12, 0)
-		table.insert(designButtons, { Id = id, Button = itemButton })
-		itemButton.MouseButton1Click:Connect(function()
-			selectDesign(id)
+		local card = button(gallery, "", admin.Theme.Card, admin.Theme.Text)
+		card.Size = UDim2.fromOffset(240, 160)
+		card.LayoutOrder = index
+		corner(card, 10)
+		local cardStroke = stroke(card, admin.Theme.Border, admin.Theme.BorderTransparency)
+
+		local thumbnail = makeThumbnail(card, design, 220, 90)
+		thumbnail.Position = UDim2.fromOffset(10, 10)
+		local number = label(card, string.format("%02d", index), 11, admin.Theme.AccentHover, Enum.Font.GothamBold)
+		number.Size = UDim2.fromOffset(30, 18)
+		number.Position = UDim2.fromOffset(10, 104)
+		local name = label(card, design.Name, 13, admin.Theme.Text, Enum.Font.GothamBold)
+		name.Size = UDim2.fromOffset(188, 20)
+		name.Position = UDim2.fromOffset(42, 104)
+		local description = label(card, design.Description, 10, admin.Theme.Muted)
+		description.Size = UDim2.fromOffset(220, 18)
+		description.Position = UDim2.fromOffset(10, 128)
+
+		table.insert(cards, { Id = id, Button = card, Stroke = cardStroke })
+		card.MouseButton1Click:Connect(function()
+			if selectDesign then
+				selectDesign(id)
+			end
 		end)
 	end
 
-	local info = label(admin.Content, "Rojo > Studio > Play", 11, admin.Theme.Muted)
-	info.Size = UDim2.new(1, 0, 0, 20)
-	info.LayoutOrder = 5
+	local detail = label(admin.Content, "", 12, admin.Theme.Muted)
+	detail.Size = UDim2.new(1, 0, 0, 20)
+	detail.LayoutOrder = 4
 
-	local previewButton = button(admin.Content, "Preview Desain", admin.Theme.Accent, Color3.fromRGB(255, 255, 255), 14)
+	local previewButton = button(admin.Content, "Preview Window", admin.Theme.Accent, Color3.fromRGB(255, 255, 255), 14)
 	previewButton.Size = UDim2.new(1, 0, 0, 42)
-	previewButton.LayoutOrder = 6
+	previewButton.LayoutOrder = 5
 	corner(previewButton, admin.Theme.ControlRadius)
+
+	local printButton = button(admin.Content, "Print Config", admin.Theme.Control, admin.Theme.Text, 13)
+	printButton.Size = UDim2.new(1, 0, 0, 38)
+	printButton.LayoutOrder = 6
+	corner(printButton, admin.Theme.ControlRadius)
+
+	selectDesign = function(id)
+		selected = id
+		for _, item in ipairs(cards) do
+			local active = item.Id == id
+			item.Button.BackgroundColor3 = active and admin.Theme.Accent or admin.Theme.Card
+			item.Button.BackgroundTransparency = active and 0.86 or 0
+			item.Stroke.Color = active and admin.Theme.AccentHover or admin.Theme.Border
+			item.Stroke.Transparency = active and 0.25 or admin.Theme.BorderTransparency
+			item.Stroke.Thickness = active and 2 or 1
+		end
+		local design = Designs[id]
+		detail.Text = string.format("Terpilih: %s [%s] - %s", design.Name, id, design.Description)
+	end
+
 	previewButton.MouseButton1Click:Connect(function()
 		if previewWindow then
 			previewWindow:Destroy()
@@ -830,12 +1156,9 @@ function LibraryV2:CreateAdminPanel(parent)
 		end)
 	end)
 
-	local printButton = button(admin.Content, "Print Config", admin.Theme.Control, admin.Theme.Text, 13)
-	printButton.Size = UDim2.new(1, 0, 0, 38)
-	printButton.LayoutOrder = 7
-	corner(printButton, admin.Theme.ControlRadius)
 	printButton.MouseButton1Click:Connect(function()
-		print("[LibraryV2] Selected design: " .. selected)
+		local design = Designs[selected]
+		print("[LibraryV2] Selected window: " .. design.Name .. " (" .. selected .. ")")
 	end)
 
 	selectDesign(selected)
