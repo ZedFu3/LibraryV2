@@ -5,8 +5,7 @@
     "ReplicatedStorage": {
       "$className": "ReplicatedStorage",
       "LibraryV2": {
-        "$path": "src/LibraryV2.lua",
-        "$className": "ModuleScript"
+        "$path": "src/LibraryV2.lua"
       }
     },
     "StarterPlayer": {
@@ -14,8 +13,7 @@
       "StarterPlayerScripts": {
         "$className": "StarterPlayerScripts",
         "LibraryV2Admin": {
-          "$path": "src/AdminPanel.client.lua",
-          "$className": "LocalScript"
+          "$path": "src/AdminPanel.client.lua"
         }
       }
     }
