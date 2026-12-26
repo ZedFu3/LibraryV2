@@ -1,0 +1,8 @@
+.rojo_cache/
+build/
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+node_modules/
+.DS_Store

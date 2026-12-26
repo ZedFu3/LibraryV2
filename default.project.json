@@ -1,0 +1,21 @@
+{
+  "name": "LibraryV2",
+  "tree": {
+    "$class": "DataModel",
+    "ReplicatedStorage": {
+      "$class": "ReplicatedStorage",
+      "LibraryV2": {
+        "$path": "src/LibraryV2"
+      }
+    },
+    "StarterPlayer": {
+      "$class": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$class": "StarterPlayerScripts",
+        "Client": {
+          "$path": "src/Client"
+        }
+      }
+    }
+  }
+}

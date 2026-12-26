@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LUNEX — LibraryV2 Preview (Step 1: Window Shell)</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="backdrop-glow" aria-hidden="true"></div>
+
+  <main class="stage">
+    <!-- ============ WINDOW ============ -->
+    <section class="window" id="window" aria-label="Lunex Script Hub window">
+      <!-- Topbar -->
+      <header class="topbar" id="topbar">
+        <div class="topbar-title">
+          <h1>Christmas Event</h1>
+          <p>Manage Christmas event features</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="online-pill"><span class="dot"></span>Online</span>
+          <button class="icon-btn" title="Lock" aria-label="Lock">🔒</button>
+          <button class="icon-btn" id="btn-min" title="Minimize" aria-label="Minimize">—</button>
+          <button class="icon-btn" id="btn-max" title="Maximize" aria-label="Maximize">▢</button>
+          <button class="icon-btn close" id="btn-close" title="Close" aria-label="Close">✕</button>
+        </div>
+      </header>
+
+      <div class="body">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+          <div class="brand">
+            <div class="brand-mark">L</div>
+            <div class="brand-text"><strong>LUNEX</strong><span>SCRIPT HUB</span></div>
+          </div>
+
+          <label class="search">
+            <span aria-hidden="true">⌕</span>
+            <input type="text" placeholder="Search..." />
+            <kbd>Ctrl + K</kbd>
+          </label>
+
+          <nav class="nav">
+            <p class="nav-label">FARMING</p>
+            <a class="nav-item" href="#"><span>◎</span>General</a>
+            <a class="nav-item" href="#"><span>⚙</span>Farm Settings</a>
+            <a class="nav-item" href="#"><span>↻</span>Automatically</a>
+            <a class="nav-item active" href="#"><span>🎁</span>Christmas</a>
+
+            <p class="nav-label">WORLD</p>
+            <a class="nav-item" href="#"><span>⚑</span>Race &amp; Trials</a>
+            <a class="nav-item" href="#"><span>☠</span>Dungeons</a>
+            <a class="nav-item" href="#"><span>◎</span>Teleport</a>
+            <a class="nav-item" href="#"><span>⬡</span>Miscellaneous</a>
+          </nav>
+
+          <div class="connected-card">
+            <div>
+              <p class="connected-title"><span class="dot"></span>Connected</p>
+              <p class="connected-sub">Blox Fruits | v2.4.1</p>
+            </div>
+            <span class="signal" aria-hidden="true">▂▄▆</span>
+          </div>
+        </aside>
+
+        <!-- Content: STEP 1 placeholder — grid simetris, isi menyusul -->
+        <div class="content">
+          <div class="content-head">
+            <h2>Step 1 — Window Shell</h2>
+            <p>Ini fondasinya. Tab, Group, Toggle, Slider, dll. datang satu per satu di step berikutnya. Coba drag window, minimize, maximize, dan gerakkan mouse menjauh dari floating bar.</p>
+          </div>
+
+          <div class="grid">
+            <div class="placeholder-card">
+              <div class="placeholder-head"><span class="ph-icon">🎁</span><div><strong>Gift Boxes</strong><small>Collect and manage gift boxes</small></div></div>
+              <div class="placeholder-body"><span>Step 3: Group</span><span>Step 4: Toggle</span></div>
+            </div>
+            <div class="placeholder-card">
+              <div class="placeholder-head"><span class="ph-icon">⬡</span><div><strong>Santa Deliveries</strong><small>Deliver gifts to earn Candy</small></div></div>
+              <div class="placeholder-body"><span>Step 5: Slider</span><span>Step 6: Dropdown</span></div>
+            </div>
+            <div class="placeholder-card">
+              <div class="placeholder-head"><span class="ph-icon">◷</span><div><strong>Christmas Present</strong><small>Collect Christmas presents</small></div></div>
+              <div class="placeholder-body"><span>Step 7: Input</span><span>Step 8: Button</span></div>
+            </div>
+            <div class="placeholder-card">
+              <div class="placeholder-head"><span class="ph-icon">🛒</span><div><strong>Candy Shop</strong><small>Buy items from the Candy Shop</small></div></div>
+              <div class="placeholder-body"><span>Step 9: Admin Panel</span><span>Step 10: Polish</span></div>
+            </div>
+          </div>
+
+          <p class="hint">Preview web ini mirror token <code>Config.lua</code> 1:1 — yang lo lihat di sini = yang lo dapat di Roblox Studio.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FLOATING BAR (macOS style, auto-hide) ============ -->
+    <div class="floating" id="floating" aria-label="Player status">
+      <span class="avatar">N</span>
+      <span class="floating-name">Nomexy</span>
+      <span class="divider"></span>
+      <span class="fps" id="fps">60 FPS</span>
+      <span class="ping" id="ping">24 ms</span>
+    </div>
+
+    <p class="stage-hint" id="stage-hint" hidden>Window tertutup — klik tombol di bawah untuk buka lagi.</p>
+    <button class="reopen" id="reopen" hidden>↻ Buka Window Lagi</button>
+  </main>
+
+<script src="app.js"></script>
+</body>
+</html>
