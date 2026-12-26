@@ -12,8 +12,8 @@
       "$className": "StarterPlayer",
       "StarterPlayerScripts": {
         "$className": "StarterPlayerScripts",
-        "LibraryV2Admin": {
-          "$path": "src/AdminPanel.client.lua"
+        "LibraryV2Client": {
+          "$path": "src/LibraryV2.client.lua"
         }
       }
     }
