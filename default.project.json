@@ -1,19 +1,21 @@
 {
   "name": "LibraryV2",
   "tree": {
-    "$class": "DataModel",
+    "$className": "DataModel",
     "ReplicatedStorage": {
-      "$class": "ReplicatedStorage",
+      "$className": "ReplicatedStorage",
       "LibraryV2": {
-        "$path": "src/LibraryV2"
+        "$path": "src/LibraryV2.lua",
+        "$className": "ModuleScript"
       }
     },
     "StarterPlayer": {
-      "$class": "StarterPlayer",
+      "$className": "StarterPlayer",
       "StarterPlayerScripts": {
-        "$class": "StarterPlayerScripts",
-        "Client": {
-          "$path": "src/Client"
+        "$className": "StarterPlayerScripts",
+        "LibraryV2Admin": {
+          "$path": "src/AdminPanel.client.lua",
+          "$className": "LocalScript"
         }
       }
     }
